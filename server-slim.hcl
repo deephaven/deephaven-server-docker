@@ -25,7 +25,7 @@ variable "DEEPHAVEN_SOURCES" {
 }
 
 variable "DEEPHAVEN_VERSION" {
-    default = "43.0"
+    default = "43.1"
 }
 
 variable "GIT_REVISION" {
