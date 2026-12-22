@@ -22,6 +22,19 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Determine latest
+        id: latest
+        run: |
+          deephaven_version=$(docker buildx bake --file server.hcl --print --progress=quiet server | jq -r '.target.server.args.DEEPHAVEN_VERSION')
+          highest=$( { echo "${deephaven_version}"; git ls-remote --tags --refs https://github.com/deephaven/deephaven-core.git 'refs/tags/v*' | sed -n -E 's#^.*refs/tags/v([0-9]+(\.[0-9]+)*)$#\1#p'; } | sort -V | tail -n 1)
+          latest=false
+          if [ "${highest}" = "${deephaven_version}" ]; then latest=true; fi
+          echo "DEEPHAVEN_VERSION=${deephaven_version}, highest released=${highest}, latest=${latest}"
+          echo "latest=${latest}" >> "$GITHUB_OUTPUT"
+
       - name: Login to ghcr.io
         uses: docker/login-action@v4
         with:
@@ -37,5 +50,6 @@ jobs:
           pull: true
         env:
           MULTI_ARCH: true
+          LATEST: ${{ steps.latest.outputs.latest }}
           RELEASE: ${{ startsWith(github.ref, 'refs/heads/release/v') }}
           REPO_PREFIX: ghcr.io/${{ github.repository_owner }}/

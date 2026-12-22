@@ -66,6 +66,14 @@ variable "TAG" {
     default = "latest"
 }
 
+// Only applies when TAG is "latest" (a release build). The ${DEEPHAVEN_VERSION} tag is always
+// pushed, but the "latest" tag is only pushed when LATEST is true. release-ci.yml sets it to whether
+// DEEPHAVEN_VERSION is the highest released version, so a patch release on an older line does not
+// move "latest".
+variable "LATEST" {
+    default = true
+}
+
 variable "RELEASE" {
     default = false
 }
@@ -90,8 +98,8 @@ variable "GITHUB_ACTIONS" {
 target "server" {
     inherits = [ "server-context" ]
     tags = [
-        "${REPO_PREFIX}${SERVER_PREFIX}:${TAG}",
-        "${REPO_PREFIX}${SERVER_PREFIX}-ui:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}:${TAG}" : "",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}-ui:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}:${DEEPHAVEN_VERSION}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}-ui:${DEEPHAVEN_VERSION}" : "",
     ]
@@ -105,7 +113,7 @@ target "server" {
 target "server-all-ai" {
     inherits = [ "server-context" ]
     tags = [
-        "${REPO_PREFIX}${SERVER_PREFIX}-all-ai:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}-all-ai:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}-all-ai:${DEEPHAVEN_VERSION}" : ""
     ]
     args = {
@@ -116,7 +124,7 @@ target "server-all-ai" {
 target "server-nltk" {
     inherits = [ "server-context" ]
     tags = [
-        "${REPO_PREFIX}${SERVER_PREFIX}-nltk:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}-nltk:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}-nltk:${DEEPHAVEN_VERSION}" : ""
     ]
     args = {
@@ -127,7 +135,7 @@ target "server-nltk" {
 target "server-pytorch" {
     inherits = [ "server-context" ]
     tags = [
-        "${REPO_PREFIX}${SERVER_PREFIX}-pytorch:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}-pytorch:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}-pytorch:${DEEPHAVEN_VERSION}" : ""
     ]
     args = {
@@ -138,7 +146,7 @@ target "server-pytorch" {
 target "server-sklearn" {
     inherits = [ "server-context" ]
     tags = [
-        "${REPO_PREFIX}${SERVER_PREFIX}-sklearn:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}-sklearn:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}-sklearn:${DEEPHAVEN_VERSION}" : ""
     ]
     args = {
@@ -149,7 +157,7 @@ target "server-sklearn" {
 target "server-tensorflow" {
     inherits = [ "server-context" ]
     tags = [
-        "${REPO_PREFIX}${SERVER_PREFIX}-tensorflow:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_PREFIX}-tensorflow:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_PREFIX}-tensorflow:${DEEPHAVEN_VERSION}" : ""
     ]
     args = {
