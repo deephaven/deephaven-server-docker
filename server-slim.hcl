@@ -53,7 +53,7 @@ variable "TAG" {
 // DEEPHAVEN_VERSION is the highest released version, so a patch release on an older line does not
 // move "latest".
 variable "LATEST" {
-    default = true
+    default = false
 }
 
 variable "RELEASE" {
