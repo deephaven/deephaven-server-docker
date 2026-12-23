@@ -48,6 +48,14 @@ variable "TAG" {
     default = "latest"
 }
 
+// Only applies when TAG is "latest" (a release build). The ${DEEPHAVEN_VERSION} tag is always
+// pushed, but the "latest" tag is only pushed when LATEST is true. release-ci.yml sets it to whether
+// DEEPHAVEN_VERSION is the highest released version, so a patch release on an older line does not
+// move "latest".
+variable "LATEST" {
+    default = false
+}
+
 variable "RELEASE" {
     default = false
 }
@@ -72,7 +80,7 @@ variable "GITHUB_ACTIONS" {
 target "server-slim" {
     context = "contexts/server-slim/"
     tags = [
-        "${REPO_PREFIX}${SERVER_SLIM_PREFIX}:${TAG}",
+        notequal("latest", TAG) || LATEST ? "${REPO_PREFIX}${SERVER_SLIM_PREFIX}:${TAG}" : "",
         equal("latest", TAG) ? "${REPO_PREFIX}${SERVER_SLIM_PREFIX}:${DEEPHAVEN_VERSION}" : ""
     ]
     args = {
