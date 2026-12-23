@@ -7,8 +7,8 @@ on:
     branches: ["main", "release/v*"]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/heads/release/v') && 'release' || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/release/v') }}
 
 jobs:
   build:
